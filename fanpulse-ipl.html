@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FanPulse — IPL Live Match Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── DARK THEME (default) ── */
+:root[data-theme="dark"] {
+  --bg: #09090f;
+  --bg2: #0f1017;
+  --bg3: #161820;
+  --surface: #1c1e2a;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #eef0f5;
+  --text2: #c8cad4;
+  --muted: #6b7080;
+  --accent: #00e5a0;
+  --accent-glow: rgba(0,229,160,0.18);
+  --rcb: #e63946;
+  --rcb-bg: rgba(230,57,70,0.12);
+  --rcb-border: rgba(230,57,70,0.3);
+  --csk: #f5a623;
+  --csk-bg: rgba(245,166,35,0.12);
+  --csk-border: rgba(245,166,35,0.3);
+  --mi: #005eff;
+  --mi-bg: rgba(0,94,255,0.12);
+  --srh: #ff6b2b;
+  --srh-bg: rgba(255,107,43,0.12);
+  --score-color: #eef0f5;
+  --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --nav-shadow: 0 1px 0 rgba(255,255,255,0.05);
+  --flow-text: #eef0f5;
+  --toggle-bg: #1c1e2a;
+}
+
+/* ── LIGHT THEME ── */
+:root[data-theme="light"] {
+  --bg: #f0f2f7;
+  --bg2: #ffffff;
+  --bg3: #f7f8fc;
+  --surface: #e8eaf2;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --text: #141520;
+  --text2: #3a3c50;
+  --muted: #8085a0;
+  --accent: #00b87a;
+  --accent-glow: rgba(0,184,122,0.12);
+  --rcb: #c8212e;
+  --rcb-bg: rgba(200,33,46,0.09);
+  --rcb-border: rgba(200,33,46,0.25);
+  --csk: #d48a00;
+  --csk-bg: rgba(212,138,0,0.09);
+  --csk-border: rgba(212,138,0,0.25);
+  --mi: #0046cc;
+  --mi-bg: rgba(0,70,204,0.09);
+  --srh: #d94f00;
+  --srh-bg: rgba(217,79,0,0.09);
+  --score-color: #141520;
+  --card-shadow: 0 2px 16px rgba(0,0,0,0.08);
+  --nav-shadow: 0 1px 0 rgba(0,0,0,0.08);
+  --flow-text: #141520;
+  --toggle-bg: #e8eaf2;
+}
+
+html { font-size: 16px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background .3s, color .3s;
+}
+
+/* ── TOP NAV ── */
+nav.top-nav {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--nav-shadow);
+  position: sticky; top: 0; z-index: 100;
+  transition: background .3s, border-color .3s;
+}
+.nav-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 900; letter-spacing: .04em;
+  color: var(--accent);
+}
+.ipl-badge {
+  font-size: 9px; font-weight: 700; letter-spacing: .1em;
+  background: linear-gradient(135deg, var(--rcb), var(--csk));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-transform: uppercase;
+}
+.live-pill {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 600; letter-spacing: .07em;
+  padding: 3px 9px; border-radius: 99px;
+  background: rgba(230,57,70,0.14); color: var(--rcb);
+  border: 1px solid var(--rcb-border);
+}
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--rcb);
+  animation: blink 1.4s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+.nav-pts {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 5px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800;
+  color: var(--csk);
+}
+.nav-pts span { font-size: 10px; font-weight: 500; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+
+/* Dark/Light toggle */
+.theme-toggle {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--toggle-bg); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px;
+  transition: background .2s, border-color .2s, transform .15s;
+  flex-shrink: 0;
+}
+.theme-toggle:hover { transform: scale(1.1); }
+.theme-toggle:active { transform: scale(0.93); }
+
+.nav-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--accent-glow); border: 1.5px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: var(--accent);
+}
+
+/* ── SCOREBOARD ── */
+.scoreboard {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px;
+  transition: background .3s;
+}
+.match-teams {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.team { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.team-badge {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 13px;
+  border: 1.5px solid; letter-spacing: .04em;
+  transition: box-shadow .3s;
+}
+.team-badge.rcb { background: var(--rcb-bg); color: var(--rcb); border-color: var(--rcb-border); }
+.team-badge.csk { background: var(--csk-bg); color: var(--csk); border-color: var(--csk-border); }
+.team-name { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
+.team-score-sub { font-size: 10px; color: var(--muted); }
+
+.score-center { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.score-main {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 12px;
+  letter-spacing: .03em; text-align: center; color: var(--muted);
+}
+.score-main .inn1 { font-size: 13px; color: var(--muted); }
+.score-live {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 32px;
+  color: var(--score-color); letter-spacing: .02em; line-height: 1;
+  transition: color .3s;
+}
+.over-badge {
+  font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: .05em;
+  background: var(--accent-glow); border-radius: 99px; padding: 2px 8px;
+}
+
+.match-event {
+  margin-top: 10px; padding: 7px 11px;
+  background: var(--accent-glow);
+  border: 1px solid rgba(0,229,160,0.2);
+  border-radius: 10px;
+  font-size: 12px; color: var(--accent); font-weight: 500;
+  display: flex; align-items: center; gap: 7px;
+  animation: slide-in .3s ease;
+  transition: background .3s, border-color .3s, color .3s;
+}
+@keyframes slide-in { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
+
+/* ── TABS ── */
+.tab-bar {
+  display: flex;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none;
+  transition: background .3s;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 1; min-width: 60px;
+  padding: 10px 6px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .05em;
+  color: var(--muted); background: none; border: none; cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+  white-space: nowrap; text-transform: uppercase;
+}
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── MAIN ── */
+.main { padding: 12px 14px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; box-shadow: var(--card-shadow);
+  transition: background .3s, border-color .3s, box-shadow .3s;
+}
+.section-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .1em;
+  color: var(--muted); text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+}
+
+/* ── FLASH POLL ── */
+.poll-card {
+  background: var(--bg3);
+  border: 1px solid rgba(245,166,35,0.2);
+  border-radius: 14px;
+  padding: 14px;
+  position: relative; overflow: hidden;
+  box-shadow: var(--card-shadow);
+  transition: background .3s, border-color .3s;
+}
+.poll-stripe {
+  position: absolute; top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--csk);
+}
+.poll-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.poll-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .1em;
+  color: var(--csk); text-transform: uppercase;
+  display: flex; align-items: center; gap: 5px;
+}
+.poll-timer {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800;
+  color: var(--csk); min-width: 40px; text-align: right;
+  transition: color .3s;
+}
+.poll-q {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 21px; font-weight: 800;
+  line-height: 1.2; margin-bottom: 12px; color: var(--text);
+}
+.poll-opts { display: flex; flex-direction: column; gap: 8px; }
+.poll-opt {
+  position: relative; overflow: hidden;
+  border: 1.5px solid var(--border2);
+  border-radius: 10px;
+  padding: 10px 13px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  display: flex; align-items: center; gap: 10px;
+}
+.poll-opt:hover { border-color: var(--csk); background: var(--csk-bg); }
+.poll-opt.selected { border-color: var(--csk); background: var(--csk-bg); }
+.poll-opt.winner { border-color: var(--accent); background: var(--accent-glow); }
+.poll-opt-bar {
+  position: absolute; left: 0; top: 0; height: 100%;
+  background: rgba(245,166,35,0.08);
+  transition: width .7s cubic-bezier(.4,0,.2,1);
+  pointer-events: none;
+}
+.poll-opt.winner .poll-opt-bar { background: rgba(0,229,160,0.08); }
+.poll-opt-text { font-weight: 500; font-size: 14px; position: relative; z-index: 1; flex: 1; color: var(--text); }
+.poll-opt-pct { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; color: var(--csk); position: relative; z-index: 1; transition: opacity .4s; }
+.poll-opt.winner .poll-opt-pct { color: var(--accent); }
+
+/* streak tag */
+.streak-banner {
+  margin-top: 10px; padding: 8px 11px;
+  background: var(--accent-glow); border: 1px solid rgba(0,229,160,0.2);
+  border-radius: 10px; display: flex; align-items: center; gap: 9px;
+  font-size: 12px; font-weight: 500; color: var(--accent);
+  animation: slide-in .3s ease;
+}
+
+/* ── SENTIMENT ── */
+.sentiment-bar-wrap {
+  height: 38px; border-radius: 10px;
+  background: var(--surface); overflow: hidden;
+  display: flex; margin-bottom: 12px;
+  transition: background .3s;
+}
+.sent-seg {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; transition: width 1.2s cubic-bezier(.4,0,.2,1);
+  position: relative; letter-spacing: .04em;
+}
+.sent-label { position: absolute; white-space: nowrap; font-size: 9px; font-weight: 700; letter-spacing: .05em; }
+.emoji-reactions { display: flex; gap: 6px; flex-wrap: wrap; }
+.emoji-btn {
+  display: flex; align-items: center; gap: 5px;
+  padding: 6px 11px; border-radius: 99px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 13px; cursor: pointer;
+  transition: background .15s, border-color .15s, transform .1s;
+  color: var(--text);
+}
+.emoji-btn:hover { background: var(--bg2); border-color: var(--border2); }
+.emoji-btn:active { transform: scale(0.92); }
+.emoji-btn.active { border-color: var(--accent); background: var(--accent-glow); }
+.emoji-count { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+/* ── SENTIMENT GRAPH ── */
+.sent-graph { display: block; width: 100%; margin-top: 4px; overflow: visible; }
+
+/* ── LEADERBOARD ── */
+.lb-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+  transition: background .2s; border-radius: 4px;
+}
+.lb-row:last-child { border-bottom: none; }
+.lb-row.me-row {
+  background: var(--accent-glow);
+  border-radius: 8px; margin: 4px -4px;
+  padding: 8px 4px; border-bottom: none;
+}
+.lb-rank {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 800;
+  width: 24px; text-align: center; flex-shrink: 0;
+}
+.lb-rank.gold { color: #ffd166; }
+.lb-rank.silver { color: #adb5bd; }
+.lb-rank.bronze { color: #cd7f32; }
+.lb-rank.me { color: var(--accent); }
+.lb-av {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  background: var(--surface); border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--text);
+  transition: background .3s;
+}
+.lb-name { flex: 1; font-size: 13px; font-weight: 500; color: var(--text); }
+.lb-name .you { font-size: 9px; color: var(--accent); margin-left: 5px; font-weight: 600; }
+.lb-name .team-tag { font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
+.lb-pts { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; color: var(--csk); }
+.lb-delta { font-size: 9px; color: var(--accent); margin-left: 3px; font-weight: 600; }
+
+/* ── STATS ── */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat-card {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; transition: background .3s, border-color .3s;
+}
+.stat-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.stat-bar-wrap { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.stat-bar-bg { flex: 1; height: 4px; border-radius: 2px; background: var(--surface); overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+.stat-val-row { display: flex; justify-content: space-between; align-items: baseline; }
+.stat-val { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; }
+.stat-val.home { color: var(--rcb); }
+.stat-val.away { color: var(--csk); }
+.stat-stat-name { font-size: 10px; color: var(--muted); text-align: center; margin: 4px 0 2px; letter-spacing: .04em; }
+
+/* ── MERN PANEL ── */
+.mern-panel {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; transition: background .3s, border-color .3s;
+}
+.mern-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.mern-chip {
+  border-radius: 10px; padding: 10px 12px;
+  border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 3px;
+  transition: background .3s, border-color .3s;
+}
+.mern-chip-top { display: flex; align-items: center; gap: 6px; }
+.mern-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.mern-tech { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 800; }
+.mern-role { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.mern-tag { font-size: 9px; font-weight: 600; padding: 2px 7px; border-radius: 99px; align-self: flex-start; margin-top: 4px; letter-spacing: .05em; }
+.ws-badge {
+  margin-top: 8px; padding: 8px 12px;
+  background: var(--accent-glow); border: 1px solid rgba(0,229,160,0.2);
+  border-radius: 10px; display: flex; align-items: center; gap: 10px;
+  font-size: 12px; font-weight: 500; color: var(--accent);
+  transition: background .3s, border-color .3s, color .3s;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  display: flex;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  position: sticky; bottom: 0;
+  transition: background .3s, border-color .3s;
+}
+.bn-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 9px 4px 7px; gap: 2px;
+  font-size: 10px; font-weight: 600; color: var(--muted);
+  cursor: pointer; border: none; background: none;
+  transition: color .15s; letter-spacing: .02em;
+}
+.bn-item.active { color: var(--accent); }
+.bn-icon { font-size: 19px; line-height: 1; }
+
+/* ── PAGES ── */
+.page { display: none; flex-direction: column; gap: 11px; }
+.page.active { display: flex; }
+
+/* ── LAST PREDICTION RESULT ── */
+.result-row {
+  display: flex; align-items: center; gap: 10px;
+}
+.result-icon {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.accuracy-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center; }
+.acc-cell { background: var(--surface); border-radius: 10px; padding: 10px; transition: background .3s; }
+.acc-val { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 900; }
+.acc-lab { font-size: 11px; color: var(--muted); }
+
+/* ── FLOW ITEMS ── */
+.flow-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 0;
+}
+.flow-item:not(:last-child) { border-bottom: 1px solid var(--border); }
+.flow-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; font-family: 'Barlow Condensed', sans-serif;
+  flex-shrink: 0; margin-top: 2px;
+}
+.flow-label { font-size: 13px; font-weight: 500; color: var(--flow-text); }
+.flow-tech { font-size: 11px; color: var(--muted); margin-top: 1px; font-family: 'Barlow Condensed', sans-serif; letter-spacing: .03em; }
+
+/* ── OVER-BY-OVER ── */
+.over-feed {
+  display: flex; flex-direction: column; gap: 0;
+  max-height: 200px; overflow-y: auto; scrollbar-width: thin;
+}
+.over-row {
+  display: flex; align-items: flex-start; gap: 9px; padding: 7px 0;
+  border-bottom: 1px solid var(--border); font-size: 12px;
+  animation: slide-in .25s ease;
+}
+.over-row:last-child { border-bottom: none; }
+.over-row .over-num { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; color: var(--muted); width: 28px; flex-shrink: 0; }
+.over-row .over-balls { flex: 1; color: var(--text2); display: flex; gap: 4px; flex-wrap: wrap; }
+.ball-chip {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface); color: var(--text2);
+}
+.ball-chip.six { background: rgba(0,229,160,0.2); color: var(--accent); }
+.ball-chip.four { background: var(--csk-bg); color: var(--csk); }
+.ball-chip.wicket { background: var(--rcb-bg); color: var(--rcb); }
+.ball-chip.dot { background: var(--border); color: var(--muted); }
+.over-row .over-total { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 14px; color: var(--csk); }
+
+/* Notification toast */
+.toast {
+  position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #000; font-size: 13px; font-weight: 600;
+  padding: 8px 18px; border-radius: 99px; z-index: 999;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <div>
+    <div class="nav-logo">FanPulse</div>
+    <div class="ipl-badge">IPL 2025</div>
+  </div>
+  <div class="live-pill"><div class="live-dot"></div>LIVE</div>
+  <div class="nav-pts">
+    <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+      <polygon points="7,1 8.8,5.2 13.4,5.6 10,8.6 11.1,13.1 7,10.6 2.9,13.1 4,8.6 0.6,5.6 5.2,5.2" fill="currentColor"/>
+    </svg>
+    <span id="user-pts">2,840</span> <span>pts</span>
+  </div>
+  <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn" title="Toggle dark/light mode">🌙</button>
+  <div class="nav-avatar">RS</div>
+</nav>
+
+<!-- SCOREBOARD -->
+<div class="scoreboard">
+  <div class="match-teams">
+    <div class="team">
+      <div class="team-badge rcb">RCB</div>
+      <div class="team-name">BANGALORE</div>
+      <div class="team-score-sub" id="inn1-score">192/4 (20 ov)</div>
+    </div>
+    <div class="score-center">
+      <div class="score-main">CHASING 193</div>
+      <div class="score-live" id="live-score">147/6</div>
+      <div class="over-badge" id="over-display">OV 16.3</div>
+    </div>
+    <div class="team">
+      <div class="team-badge csk">CSK</div>
+      <div class="team-name">CHENNAI</div>
+      <div class="team-score-sub" id="rrr-display">RRR 15.6</div>
+    </div>
+  </div>
+  <div class="match-event" id="match-event">
+    <svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="6" cy="6" r="2" fill="currentColor"/></svg>
+    <span id="event-text">Dhoni on strike — CSK need 46 off 21 balls</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <button class="tab active" onclick="switchTab('predict',this)">⚡ Predict</button>
+  <button class="tab" onclick="switchTab('vibe',this)">📡 Vibe</button>
+  <button class="tab" onclick="switchTab('board',this)">🏆 Board</button>
+  <button class="tab" onclick="switchTab('stats',this)">📊 Stats</button>
+  <button class="tab" onclick="switchTab('stack',this)">🛠 Stack</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- ── PREDICT TAB ── -->
+  <div class="page active" id="tab-predict">
+
+    <div class="poll-card" id="poll-card">
+      <div class="poll-stripe"></div>
+      <div class="poll-header">
+        <div class="poll-label">
+          <svg width="11" height="11" viewBox="0 0 11 11"><polygon points="5.5,0.5 6.8,4 10.5,4.2 7.7,6.7 8.6,10.3 5.5,8.5 2.4,10.3 3.3,6.7 0.5,4.2 4.2,4" fill="currentColor"/></svg>
+          Flash Prediction
+        </div>
+        <div class="poll-timer" id="poll-timer">30</div>
+      </div>
+      <div class="poll-q" id="poll-q">Will Dhoni hit a six this over?</div>
+      <div class="poll-opts" id="poll-opts">
+        <div class="poll-opt" id="opt-A" onclick="vote('A')">
+          <div class="poll-opt-bar" id="bar-A" style="width:0%"></div>
+          <div class="poll-opt-text" id="txt-A">Yes — Thala incoming! 🦁</div>
+          <div class="poll-opt-pct" id="pct-A" style="opacity:0">0%</div>
+        </div>
+        <div class="poll-opt" id="opt-B" onclick="vote('B')">
+          <div class="poll-opt-bar" id="bar-B" style="width:0%"></div>
+          <div class="poll-opt-text" id="txt-B">No — plays safe, rotates</div>
+          <div class="poll-opt-pct" id="pct-B" style="opacity:0">0%</div>
+        </div>
+        <div class="poll-opt" id="opt-C" onclick="vote('C')">
+          <div class="poll-opt-bar" id="bar-C" style="width:0%"></div>
+          <div class="poll-opt-text" id="txt-C">Gets out trying</div>
+          <div class="poll-opt-pct" id="pct-C" style="opacity:0">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="streak-banner" style="display:none" class="streak-banner">
+      <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <span id="streak-text">Correct! +120 pts — 3🔥 streak</span>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Last prediction result</div>
+      <div class="result-row">
+        <div class="result-icon" style="background:rgba(0,229,160,0.12);border:1.5px solid rgba(0,229,160,0.3)">
+          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8l3.5 3.5L13 5" stroke="#00e5a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--text)" id="last-q">Kohli scores 50+ — Correct!</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">+150 Fan Points earned</div>
+        </div>
+        <div style="margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:#00e5a0" id="last-pts">+150</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VIBE TAB ── -->
+  <div class="page" id="tab-vibe">
+    <div class="card">
+      <div class="section-label">
+        <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="5" cy="5" r="1.5" fill="currentColor"/></svg>
+        Live fan sentiment — <span id="fan-count">24,631</span> fans reacting
+      </div>
+      <div class="sentiment-bar-wrap" id="sent-bar">
+        <div class="sent-seg" id="seg-hype" style="width:41%;background:rgba(0,229,160,0.45)">
+          <span class="sent-label" style="color:#00e5a0" id="lbl-hype">Hyped 41%</span>
+        </div>
+        <div class="sent-seg" id="seg-tense" style="width:35%;background:rgba(245,166,35,0.5)">
+          <span class="sent-label" style="color:#f5a623" id="lbl-tense">Nervous 35%</span>
+        </div>
+        <div class="sent-seg" id="seg-sad" style="width:24%;background:rgba(230,57,70,0.4)">
+          <span class="sent-label" style="color:#e63946" id="lbl-sad">Tense 24%</span>
+        </div>
+      </div>
+      <div class="section-label" style="margin-top:4px">React now</div>
+      <div class="emoji-reactions">
+        <button class="emoji-btn" onclick="reactEmoji(this,'fire')">🔥 <span class="emoji-count" id="cnt-fire">14.2k</span></button>
+        <button class="emoji-btn" onclick="reactEmoji(this,'thala')">🦁 <span class="emoji-count" id="cnt-thala">9.8k</span></button>
+        <button class="emoji-btn active" onclick="reactEmoji(this,'eyes')">😬 <span class="emoji-count" id="cnt-eyes">7.1k</span></button>
+        <button class="emoji-btn" onclick="reactEmoji(this,'heart')">❤️ <span class="emoji-count" id="cnt-heart">5.4k</span></button>
+        <button class="emoji-btn" onclick="reactEmoji(this,'fist')">✊ <span class="emoji-count" id="cnt-fist">3.2k</span></button>
+        <button class="emoji-btn" onclick="reactEmoji(this,'sad')">😤 <span class="emoji-count" id="cnt-sad">1.9k</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Moment hype graph — this innings</div>
+      <svg class="sent-graph" viewBox="0 0 320 80" preserveAspectRatio="none" id="hype-svg">
+        <defs>
+          <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#00e5a0" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#00e5a0" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="rcbg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e63946" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="#e63946" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path id="hype-area" d="M0,65 C15,60 25,55 40,45 S65,65 80,55 S105,35 120,30 S145,50 160,42 S190,28 210,22 S240,38 265,30 L300,25 L300,80 L0,80 Z" fill="url(#hg)"/>
+        <path id="hype-line" d="M0,65 C15,60 25,55 40,45 S65,65 80,55 S105,35 120,30 S145,50 160,42 S190,28 210,22 S240,38 265,30 L300,25" fill="none" stroke="#00e5a0" stroke-width="1.8" stroke-linecap="round"/>
+        <text x="2" y="77" font-size="9" fill="#6b7080" font-family="DM Sans,sans-serif">1 ov</text>
+        <text x="148" y="77" font-size="9" fill="#6b7080" font-family="DM Sans,sans-serif">10 ov</text>
+        <text x="290" y="77" font-size="9" fill="#6b7080" font-family="DM Sans,sans-serif" text-anchor="end" id="graph-end-label">16.3</text>
+        <circle id="hype-dot" cx="300" cy="25" r="3.5" fill="#00e5a0"/>
+        <!-- Wicket markers -->
+        <line x1="80" y1="10" x2="80" y2="55" stroke="#e63946" stroke-width="1" stroke-dasharray="2,2" opacity=".6"/>
+        <text x="80" y="9" font-size="7" fill="#e63946" text-anchor="middle" font-family="DM Sans,sans-serif">W</text>
+        <line x1="160" y1="10" x2="160" y2="42" stroke="#e63946" stroke-width="1" stroke-dasharray="2,2" opacity=".6"/>
+        <text x="160" y="9" font-size="7" fill="#e63946" text-anchor="middle" font-family="DM Sans,sans-serif">W</text>
+      </svg>
+    </div>
+
+    <!-- Live over-by-over commentary -->
+    <div class="card">
+      <div class="section-label">Live over feed</div>
+      <div class="over-feed" id="over-feed"></div>
+    </div>
+  </div>
+
+  <!-- ── LEADERBOARD TAB ── -->
+  <div class="page" id="tab-board">
+    <div class="card">
+      <div class="section-label">Match leaderboard — top predictors</div>
+      <div class="lb-row">
+        <div class="lb-rank gold">1</div>
+        <div class="lb-av" style="background:rgba(255,209,102,0.15);color:#ffd166">VK</div>
+        <div class="lb-name">ViratKohli18 <span class="team-tag" style="background:var(--rcb-bg);color:var(--rcb)">RCB</span></div>
+        <div class="lb-pts" id="lb1-pts">5,210<span class="lb-delta" id="lb1-d">+80</span></div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank silver">2</div>
+        <div class="lb-av">MH</div>
+        <div class="lb-name">MSDhoni7 <span class="team-tag" style="background:var(--csk-bg);color:var(--csk)">CSK</span></div>
+        <div class="lb-pts" id="lb2-pts">4,980</div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank bronze">3</div>
+        <div class="lb-av">RO</div>
+        <div class="lb-name">Rohit45 <span class="team-tag" style="background:var(--mi-bg);color:var(--mi)">MI</span></div>
+        <div class="lb-pts" id="lb3-pts">4,740</div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank" style="color:var(--muted)">4</div>
+        <div class="lb-av">BK</div>
+        <div class="lb-name">BumrahKing <span class="team-tag" style="background:var(--mi-bg);color:var(--mi)">MI</span></div>
+        <div class="lb-pts">3,520</div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank" style="color:var(--muted)">5</div>
+        <div class="lb-av">SX</div>
+        <div class="lb-name">SRHFanatic <span class="team-tag" style="background:var(--srh-bg);color:var(--srh)">SRH</span></div>
+        <div class="lb-pts">3,190</div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank" style="color:var(--muted)">6</div>
+        <div class="lb-av">PK</div>
+        <div class="lb-name">PuneKing99</div>
+        <div class="lb-pts">3,010</div>
+      </div>
+      <div class="lb-row me-row">
+        <div class="lb-rank me">7</div>
+        <div class="lb-av" style="background:var(--accent-glow);color:var(--accent);border-color:var(--accent)">RS</div>
+        <div class="lb-name">RahulS <span class="you">you</span></div>
+        <div class="lb-pts" style="color:var(--accent)" id="my-pts">2,840<span class="lb-delta" id="my-delta">+150</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Your accuracy this match</div>
+      <div class="accuracy-grid">
+        <div class="acc-cell">
+          <div class="acc-val" style="color:var(--accent)" id="acc-correct">5</div>
+          <div class="acc-lab">Correct</div>
+        </div>
+        <div class="acc-cell">
+          <div class="acc-val" style="color:var(--rcb)" id="acc-wrong">2</div>
+          <div class="acc-lab">Wrong</div>
+        </div>
+        <div class="acc-cell">
+          <div class="acc-val" style="color:var(--csk)" id="acc-pct">71%</div>
+          <div class="acc-lab">Accuracy</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team fan distribution -->
+    <div class="card">
+      <div class="section-label">Fan base on FanPulse tonight</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:12px;font-weight:600;color:var(--rcb)">🔴 RCB</span>
+            <span style="font-size:12px;font-weight:700;color:var(--text)">38%</span>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:38%;background:var(--rcb)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:12px;font-weight:600;color:var(--csk)">🟡 CSK</span>
+            <span style="font-size:12px;font-weight:700;color:var(--text)">32%</span>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:32%;background:var(--csk)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:12px;font-weight:600;color:var(--mi)">🔵 MI</span>
+            <span style="font-size:12px;font-weight:700;color:var(--text)">18%</span>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:18%;background:var(--mi)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:12px;font-weight:600;color:var(--srh)">🟠 SRH</span>
+            <span style="font-size:12px;font-weight:700;color:var(--text)">12%</span>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:12%;background:var(--srh)"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STATS TAB ── -->
+  <div class="page" id="tab-stats">
+    <div class="stats-grid">
+      <!-- Run Rate wide card -->
+      <div class="stat-card" style="grid-column:1/-1">
+        <div class="stat-label">Run Rate</div>
+        <div class="stat-val-row">
+          <div>
+            <span class="stat-val home" id="rcb-rr">9.60</span>
+            <div style="font-size:10px;color:var(--muted)">RCB (1st inn)</div>
+          </div>
+          <span style="font-size:11px;color:var(--muted)">vs</span>
+          <div style="text-align:right">
+            <span class="stat-val away" id="csk-rr">8.96</span>
+            <div style="font-size:10px;color:var(--muted)">CSK (live)</div>
+          </div>
+        </div>
+        <div class="stat-bar-wrap" style="margin-top:8px">
+          <div style="height:6px;border-radius:3px;width:52%;background:var(--rcb);transition:width .8s"></div>
+          <div style="height:6px;border-radius:3px;flex:1;background:var(--csk);transition:width .8s;margin-left:3px"></div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Boundaries (4s)</div>
+        <div class="stat-val-row">
+          <span class="stat-val home" id="rcb-4s">18</span>
+          <span class="stat-val away" id="csk-4s">12</span>
+        </div>
+        <div class="stat-stat-name">RCB — CSK</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-4s" style="width:60%;background:var(--rcb)"></div></div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Sixes (6s)</div>
+        <div class="stat-val-row">
+          <span class="stat-val home" id="rcb-6s">8</span>
+          <span class="stat-val away" id="csk-6s">5</span>
+        </div>
+        <div class="stat-stat-name">RCB — CSK</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-6s" style="width:62%;background:var(--rcb)"></div></div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Dot Balls %</div>
+        <div class="stat-val-row">
+          <span class="stat-val home" id="rcb-dot">28%</span>
+          <span class="stat-val away" id="csk-dot">36%</span>
+        </div>
+        <div class="stat-stat-name">RCB — CSK</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-dot" style="width:44%;background:var(--rcb)"></div></div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Wickets</div>
+        <div class="stat-val-row">
+          <span class="stat-val home" style="font-size:28px" id="rcb-wkts">4</span>
+          <span class="stat-val away" style="font-size:28px" id="csk-wkts">6</span>
+        </div>
+        <div class="stat-stat-name">RCB — CSK</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:40%;background:var(--rcb)"></div></div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Partnership</div>
+        <div class="stat-val-row">
+          <span style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--csk)" id="partnership">34</span>
+          <span style="font-size:10px;color:var(--muted)">runs</span>
+        </div>
+        <div class="stat-stat-name">Current CSK pair</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:35%;background:var(--csk)"></div></div>
+        </div>
+      </div>
+
+      <div class="stat-card" style="grid-column:1/-1">
+        <div class="stat-label">Required Run Rate vs Current</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="text-align:center">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;color:var(--rcb)" id="rrr-val">15.6</div>
+            <div style="font-size:10px;color:var(--muted)">Required RR</div>
+          </div>
+          <div style="font-size:20px">⚔️</div>
+          <div style="text-align:center">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;color:var(--csk)" id="crr-val">8.96</div>
+            <div style="font-size:10px;color:var(--muted)">Current RR</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);text-align:center" id="match-verdict">CSK need 46 runs off 21 balls — Very tough!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STACK TAB ── -->
+  <div class="page" id="tab-stack">
+    <div class="mern-panel">
+      <div class="section-label">MERN + WebSocket Architecture</div>
+      <div class="mern-grid">
+        <div class="mern-chip" style="border-color:rgba(0,94,255,0.3);background:rgba(0,94,255,0.05)">
+          <div class="mern-chip-top">
+            <div class="mern-dot" style="background:#005eff"></div>
+            <div class="mern-tech" style="color:#005eff">MongoDB</div>
+          </div>
+          <div class="mern-role">Polls, match events, fan engagement logs</div>
+          <span class="mern-tag" style="background:rgba(0,94,255,0.12);color:#005eff">Database · M</span>
+        </div>
+        <div class="mern-chip" style="border-color:rgba(0,229,160,0.3);background:rgba(0,229,160,0.05)">
+          <div class="mern-chip-top">
+            <div class="mern-dot" style="background:#00e5a0"></div>
+            <div class="mern-tech" style="color:#00e5a0">Express.js</div>
+          </div>
+          <div class="mern-role">REST API — auth, profiles, rewards, history</div>
+          <span class="mern-tag" style="background:rgba(0,229,160,0.12);color:#00e5a0">Backend · E</span>
+        </div>
+        <div class="mern-chip" style="border-color:rgba(230,57,70,0.3);background:rgba(230,57,70,0.05)">
+          <div class="mern-chip-top">
+            <div class="mern-dot" style="background:#e63946"></div>
+            <div class="mern-tech" style="color:#e63946">React.js</div>
+          </div>
+          <div class="mern-role">Mobile-first UI — polls, sentiment, leaderboard</div>
+          <span class="mern-tag" style="background:rgba(230,57,70,0.12);color:#e63946">Frontend · R</span>
+        </div>
+        <div class="mern-chip" style="border-color:rgba(245,166,35,0.3);background:rgba(245,166,35,0.05)">
+          <div class="mern-chip-top">
+            <div class="mern-dot" style="background:#f5a623"></div>
+            <div class="mern-tech" style="color:#f5a623">Node.js</div>
+          </div>
+          <div class="mern-role">Event server — WS broadcast, prediction scoring</div>
+          <span class="mern-tag" style="background:rgba(245,166,35,0.12);color:#f5a623">Runtime · N</span>
+        </div>
+      </div>
+      <div class="ws-badge">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8C2 4.69 4.69 2 8 2s6 2.69 6 6-2.69 6-6 6-6-2.69-6-6z" stroke="currentColor" stroke-width="1.2"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Socket.io WebSockets — &lt;50ms latency · 24,000+ concurrent fans
+      </div>
+      <div class="ws-badge" style="margin-top:8px;color:#f5a623;border-color:rgba(245,166,35,0.2);background:rgba(245,166,35,0.06)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+        Redis Pub/Sub + Sorted Sets — horizontal scaling &amp; live leaderboard
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Data flow — flash prediction</div>
+      <div id="flow-items"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bn-item active" onclick="switchBottom('predict',this)">
+    <span class="bn-icon">⚡</span>Predict
+  </button>
+  <button class="bn-item" onclick="switchBottom('vibe',this)">
+    <span class="bn-icon">📡</span>Vibe
+  </button>
+  <button class="bn-item" onclick="switchBottom('board',this)">
+    <span class="bn-icon">🏆</span>Board
+  </button>
+  <button class="bn-item" onclick="switchBottom('stats',this)">
+    <span class="bn-icon">📊</span>Stats
+  </button>
+  <button class="bn-item" onclick="switchBottom('stack',this)">
+    <span class="bn-icon">🛠</span>Stack
+  </button>
+</nav>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Confetti / Bursting Ribbon Script -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<script>
+/* ═══════════════════════════
+   THEME TOGGLE
+═══════════════════════════ */
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-btn').textContent = isDark ? '☀️' : '🌙';
+}
+
+/* ═══════════════════════════
+   TAB SWITCHING
+═══════════════════════════ */
+function switchTab(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+}
+function switchBottom(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+  const tabEls = document.querySelectorAll('.tab');
+  ['predict','vibe','board','stats','stack'].forEach((tabId, idx) => {
+    if (tabId === id && tabEls[idx]) tabEls[idx].classList.add('active');
+  });
+}
+
+/* ═══════════════════════════
+   TOAST
+═══════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ═══════════════════════════
+   CRICKET MATCH SIMULATION
+═══════════════════════════ */
+const matchState = {
+  rcbRuns: 192, rcbWkts: 4,          // 1st innings done
+  cskRuns: 147, cskWkts: 6,          // 2nd innings live
+  balls: 99,                           // 16.3 = 99 balls (16*6+3)
+  totalBalls: 120,
+  overs: [],
+  currentOverBalls: [],
+};
+
+// Events pool
+const ballOutcomes = [
+  { type:'dot', run:0, prob:.26 }, { type:'1', run:1, prob:.28 },
+  { type:'2', run:2, prob:.12 }, { type:'3', run:3, prob:.05 },
+  { type:'four', run:4, prob:.14 }, { type:'six', run:6, prob:.09 },
+  { type:'wicket', run:0, prob:.06 },
+];
+
+const events = [
+  "Dhoni on strike — Thala time! 🦁",
+  "Over 16 complete — CSK need 46 off 21",
+  "Jadeja hits a boundary! Great running between wickets",
+  "Bumrah warming up in the outfield — IPL final vibes",
+  "Dhoni steps down the wicket — plays to mid-on, 1 run",
+  "Wide ball — pressure building on CSK",
+  "Virat Kohli up on his feet at the dugout!",
+  "CSK need a miracle — RRR crossing 15!",
+  "Short ball bouncer — Dhoni ducks under",
+  "SIX! Dhoni lifts it over long-on! Crowd erupts! 🔥",
+];
+
+let eventIdx = 0;
+function rotateEvent() {
+  document.getElementById('event-text').textContent = events[eventIdx % events.length];
+  eventIdx++;
+  // animate
+  const ev = document.getElementById('match-event');
+  ev.style.animation = 'none';
+  void ev.offsetWidth;
+  ev.style.animation = 'slide-in .3s ease';
+}
+
+function getOversStr(balls) {
+  return Math.floor(balls/6) + '.' + (balls%6);
+}
+
+function calcRRR(runsNeeded, ballsLeft) {
+  if (ballsLeft <= 0) return 0;
+  return ((runsNeeded * 6) / ballsLeft).toFixed(1);
+}
+
+function updateScoreboard() {
+  const overs = getOversStr(matchState.balls);
+  document.getElementById('live-score').textContent = matchState.cskRuns + '/' + matchState.cskWkts;
+  document.getElementById('over-display').textContent = 'OV ' + overs;
+  const ballsLeft = matchState.totalBalls - matchState.balls;
+  const runsNeeded = matchState.rcbRuns + 1 - matchState.cskRuns;
+  const rrr = calcRRR(runsNeeded, ballsLeft);
+  document.getElementById('rrr-display').textContent = 'RRR ' + rrr;
+  document.getElementById('rrr-val').textContent = rrr;
+  // CSK CRR
+  const cskCRR = matchState.balls > 0 ? (matchState.cskRuns / (matchState.balls/6)).toFixed(2) : '0.00';
+  document.getElementById('crr-val').textContent = cskCRR;
+  document.getElementById('csk-rr').textContent = cskCRR;
+  // Verdict
+  let verdict = '';
+  if (runsNeeded <= 0) { verdict = '🏆 CSK WIN! What a chase!'; }
+  else if (matchState.cskWkts >= 10) { verdict = '🎉 RCB WIN! Great defence!'; }
+  else if (ballsLeft <= 0) { verdict = '🏆 RCB WIN — CSK fall short by ' + runsNeeded + ' runs!'; }
+  else if (runsNeeded <= 0) { verdict = '🏆 CSK WIN!'; }
+  else { verdict = 'CSK need ' + runsNeeded + ' runs off ' + ballsLeft + ' balls — ' + (parseFloat(rrr) > 14 ? 'Very tough!' : parseFloat(rrr) > 10 ? 'Tough chase' : 'CSK can do it!'); }
+  document.getElementById('match-verdict').textContent = verdict;
+  document.getElementById('graph-end-label').textContent = overs;
+}
+
+// Over feed
+function addBallToOverFeed(outcome, overNum, ballNum) {
+  const feed = document.getElementById('over-feed');
+  // Find or create current over row
+  let overRow = document.getElementById('over-row-' + overNum);
+  if (!overRow) {
+    overRow = document.createElement('div');
+    overRow.className = 'over-row';
+    overRow.id = 'over-row-' + overNum;
+    overRow.innerHTML = `<span class="over-num">Ov ${overNum+1}</span><span class="over-balls" id="balls-${overNum}"></span><span class="over-total" id="ototal-${overNum}">0</span>`;
+    feed.insertBefore(overRow, feed.firstChild);
+  }
+
+  const ballsEl = document.getElementById('balls-' + overNum);
+  const chip = document.createElement('div');
+  chip.className = 'ball-chip' + (outcome.type === 'six' ? ' six' : outcome.type === 'four' ? ' four' : outcome.type === 'wicket' ? ' wicket' : outcome.run === 0 ? ' dot' : '');
+  chip.textContent = outcome.type === 'six' ? '6' : outcome.type === 'four' ? '4' : outcome.type === 'wicket' ? 'W' : outcome.type === 'dot' ? '•' : outcome.run;
+  ballsEl.appendChild(chip);
+}
+
+function pickOutcome() {
+  const r = Math.random();
+  let cum = 0;
+  for (const o of ballOutcomes) {
+    cum += o.prob;
+    if (r < cum) return { ...o };
+  }
+  return ballOutcomes[0];
+}
+
+let simInterval;
+function tickBall() {
+  if (matchState.balls >= matchState.totalBalls || matchState.cskWkts >= 10) {
+    clearInterval(simInterval);
+    return;
+  }
+  const outcome = pickOutcome();
+  const overNum = Math.floor(matchState.balls / 6);
+  const ballNum = matchState.balls % 6;
+
+  matchState.balls++;
+  if (outcome.type === 'wicket') {
+    matchState.cskWkts = Math.min(10, matchState.cskWkts + 1);
+    showToast('🔴 WICKET! Bangalore strikes!');
+  } else {
+    matchState.cskRuns += outcome.run;
+  }
+
+  addBallToOverFeed(outcome, overNum, ballNum);
+  updateScoreboard();
+
+  // Update partnership
+  const p = parseInt(document.getElementById('partnership').textContent) || 0;
+  document.getElementById('partnership').textContent = outcome.type === 'wicket' ? 0 : p + outcome.run;
+
+  // six notification
+  if (outcome.type === 'six') showToast('💥 SIX! Crowd goes wild!');
+  if (outcome.type === 'four') showToast('🏏 FOUR! Great shot!');
+
+  // Rotate event text every 3 balls
+  if (matchState.balls % 3 === 0) rotateEvent();
+
+  // Update sentiment bars dynamically
+  updateSentiment(outcome);
+}
+
+function updateSentiment(outcome) {
+  let hype = parseInt(document.getElementById('seg-hype').style.width);
+  let tense = parseInt(document.getElementById('seg-tense').style.width);
+  let sad = 100 - hype - tense;
+
+  if (outcome.type === 'six' || outcome.type === 'four') {
+    hype = Math.min(75, hype + Math.floor(Math.random()*5+3));
+    tense = Math.max(10, tense - 2);
+  } else if (outcome.type === 'wicket') {
+    hype = Math.max(15, hype - 8);
+    tense = Math.min(60, tense + 5);
+  } else if (outcome.type === 'dot') {
+    tense = Math.min(55, tense + 2);
+    hype = Math.max(15, hype - 1);
+  }
+  sad = Math.max(5, 100 - hype - tense);
+
+  document.getElementById('seg-hype').style.width = hype + '%';
+  document.getElementById('seg-tense').style.width = tense + '%';
+  document.getElementById('seg-sad').style.width = sad + '%';
+  document.getElementById('lbl-hype').textContent = 'Hyped ' + hype + '%';
+  document.getElementById('lbl-tense').textContent = 'Nervous ' + tense + '%';
+  document.getElementById('lbl-sad').textContent = 'Tense ' + sad + '%';
+
+  // Increment fan count
+  const cur = parseInt(document.getElementById('fan-count').textContent.replace(',',''));
+  document.getElementById('fan-count').textContent = (cur + Math.floor(Math.random()*18+2)).toLocaleString();
+}
+
+// Start simulation — 1 ball every ~4 seconds
+simInterval = setInterval(tickBall, 4000);
+
+/* ═══════════════════════════
+   POLL SYSTEM
+═══════════════════════════ */
+const polls = [
+  {
+    q: 'Will Dhoni hit a six this over?',
+    opts: ['Yes — Thala incoming! 🦁', 'No — plays safe, rotates', 'Gets out trying'],
+    pcts: [52, 32, 16], winner: 'A'
+  },
+  {
+    q: 'Will CSK win from here?',
+    opts: ['Yes — Dhoni magic! 🟡', 'No — too many needed', 'Super Over possible'],
+    pcts: [38, 45, 17], winner: 'B'
+  },
+  {
+    q: 'Next ball outcome?',
+    opts: ['Boundary (4 or 6)', 'Dot ball / 1 run', 'WICKET!'],
+    pcts: [41, 44, 15], winner: 'A'
+  },
+  {
+    q: 'Who wins this over?',
+    opts: ['CSK bat well (10+ runs)', 'RCB bowler dominates', 'Wicket this over'],
+    pcts: [39, 36, 25], winner: 'A'
+  },
+  {
+    q: 'Final verdict of the match?',
+    opts: ['RCB win by 20+ runs', 'CSK win with a six 🟡', 'Goes to last over'],
+    pcts: [44, 33, 23], winner: 'A'
+  },
+];
+
+let currentPollIdx = 0;
+let pollTimeLeft = 30;
+let pollVoted = false;
+let pollTimerRef;
+
+function loadPoll(idx) {
+  const p = polls[idx % polls.length];
+  pollVoted = false;
+  pollTimeLeft = 30;
+  document.getElementById('poll-q').textContent = p.q;
+  ['A','B','C'].forEach((k, i) => {
+    document.getElementById('txt-' + k).textContent = p.opts[i];
+    document.getElementById('bar-' + k).style.width = '0%';
+    document.getElementById('pct-' + k).style.opacity = '0';
+    document.getElementById('pct-' + k).textContent = '0%';
+    const opt = document.getElementById('opt-' + k);
+    opt.classList.remove('selected', 'winner');
+  });
+  document.getElementById('poll-timer').textContent = '30';
+  document.getElementById('poll-timer').style.color = '';
+  document.getElementById('streak-banner').style.display = 'none';
+}
+
+function vote(choice) {
+  if (pollVoted) return;
+  pollVoted = true;
+  document.getElementById('opt-' + choice).classList.add('selected');
+  setTimeout(() => {
+    showPollResults(choice);
+  }, 350);
+}
+
+function showPollResults(userChoice) {
+  const p = polls[currentPollIdx % polls.length];
+  const isCorrect = userChoice === p.winner;
+  ['A','B','C'].forEach((k, i) => {
+    document.getElementById('bar-' + k).style.width = p.pcts[i] + '%';
+    document.getElementById('pct-' + k).style.opacity = '1';
+    document.getElementById('pct-' + k).textContent = p.pcts[i] + '%';
+    if (k === p.winner) document.getElementById('opt-' + k).classList.add('winner');
+  });
+  if (isCorrect) {
+    // Fire bursting ribbon/confetti effect
+    if (typeof confetti === 'function') {
+      confetti({
+        particleCount: 150,
+        spread: 100,
+        origin: { y: 0.6 },
+        colors: ['#00e5a0', '#f5a623', '#005eff', '#e63946'],
+        shapes: ['square', 'circle']
+      });
+    }
+    const pts = 120 + Math.floor(Math.random()*50);
+    document.getElementById('streak-banner').style.display = 'flex';
+    document.getElementById('streak-text').textContent = 'Correct! +' + pts + ' pts — 🔥 streak continues!';
+    // bump user points
+    const cur = parseInt(document.getElementById('user-pts').textContent.replace(',',''));
+    document.getElementById('user-pts').textContent = (cur + pts).toLocaleString();
+    document.getElementById('my-pts').childNodes[0].textContent = (cur + pts).toLocaleString();
+    document.getElementById('my-delta').textContent = '+' + (150 + pts);
+    const corr = parseInt(document.getElementById('acc-correct').textContent);
+    document.getElementById('acc-correct').textContent = corr + 1;
+    updateAccuracy();
+    showToast('🎯 Correct! +' + pts + ' Fan Points!');
+  } else {
+    const wr = parseInt(document.getElementById('acc-wrong').textContent);
+    document.getElementById('acc-wrong').textContent = wr + 1;
+    updateAccuracy();
+    showToast('❌ Wrong prediction! Try next one.');
+  }
+}
+
+function updateAccuracy() {
+  const c = parseInt(document.getElementById('acc-correct').textContent);
+  const w = parseInt(document.getElementById('acc-wrong').textContent);
+  const pct = c + w > 0 ? Math.round((c / (c+w)) * 100) : 0;
+  document.getElementById('acc-pct').textContent = pct + '%';
+}
+
+pollTimerRef = setInterval(() => {
+  if (pollVoted) return;
+  pollTimeLeft--;
+  const timerEl = document.getElementById('poll-timer');
+  timerEl.textContent = pollTimeLeft;
+  if (pollTimeLeft <= 8) timerEl.style.color = '#e63946';
+  if (pollTimeLeft <= 0) {
+    clearInterval(pollTimerRef);
+    showPollResults(null);
+    // Load next poll after delay
+    setTimeout(advancePoll, 3500);
+  }
+}, 1000);
+
+function advancePoll() {
+  currentPollIdx++;
+  loadPoll(currentPollIdx);
+  pollTimerRef = setInterval(() => {
+    if (pollVoted) return;
+    pollTimeLeft--;
+    const timerEl = document.getElementById('poll-timer');
+    timerEl.textContent = pollTimeLeft;
+    if (pollTimeLeft <= 8) timerEl.style.color = '#e63946';
+    if (pollTimeLeft <= 0) {
+      clearInterval(pollTimerRef);
+      showPollResults(null);
+      setTimeout(advancePoll, 3500);
+    }
+  }, 1000);
+}
+
+/* ═══════════════════════════
+   EMOJI REACTIONS
+═══════════════════════════ */
+const emojiCounts = {
+  fire: 14200, thala: 9800, eyes: 7100, heart: 5400, fist: 3200, sad: 1900
+};
+const emojiIds = { fire:'cnt-fire', thala:'cnt-thala', eyes:'cnt-eyes', heart:'cnt-heart', fist:'cnt-fist', sad:'cnt-sad' };
+
+function formatK(n) {
+  return n >= 1000 ? (n/1000).toFixed(1) + 'k' : n.toString();
+}
+
+function reactEmoji(el, key) {
+  const wasActive = el.classList.contains('active');
+  document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('active'));
+  if (!wasActive) {
+    el.classList.add('active');
+    emojiCounts[key]++;
+    document.getElementById(emojiIds[key]).textContent = formatK(emojiCounts[key]);
+    showToast('Reaction sent! 🙌');
+  }
+}
+
+// Gradually increment random emoji counts (simulate live)
+setInterval(() => {
+  const keys = Object.keys(emojiCounts);
+  const k = keys[Math.floor(Math.random() * keys.length)];
+  emojiCounts[k] += Math.floor(Math.random()*8+1);
+  document.getElementById(emojiIds[k]).textContent = formatK(emojiCounts[k]);
+}, 2000);
+
+/* ═══════════════════════════
+   FLOW STEPS (STACK TAB)
+═══════════════════════════ */
+const flowSteps = [
+  { label: 'Admin triggers prediction event', color: '#005eff', tech: 'Dashboard → Node.js server' },
+  { label: 'Socket.io broadcasts to ipl_room', color: '#00e5a0', tech: 'socket.emit("flash_poll")' },
+  { label: 'React renders poll modal', color: '#e63946', tech: 'Zustand state → UI update' },
+  { label: 'Fan submits vote via WebSocket', color: '#f5a623', tech: 'socket.emit("submitPrediction")' },
+  { label: 'Redis + MongoDB increment atomically', color: '#005eff', tech: 'INCR vote_count + async write' },
+  { label: 'Results broadcast to all fans', color: '#00e5a0', tech: 'io.to(room).emit("results")' },
+];
+const flowEl = document.getElementById('flow-items');
+flowSteps.forEach((s, i) => {
+  const div = document.createElement('div');
+  div.className = 'flow-item';
+  div.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0">
+      <div class="flow-num" style="background:${s.color}22;border:1.5px solid ${s.color}55;color:${s.color}">${i+1}</div>
+      ${i < flowSteps.length-1 ? `<div style="width:1px;height:14px;background:var(--border);margin-top:3px"></div>` : ''}
+    </div>
+    <div>
+      <div class="flow-label">${s.label}</div>
+      <div class="flow-tech">${s.tech}</div>
+    </div>`;
+  flowEl.appendChild(div);
+});
+
+/* ═══════════════════════════
+   INIT — prepopulate over feed
+═══════════════════════════ */
+const priorOvers = [
+  [1,0,4,1,1,6],
+  [0,1,1,0,2,4],
+  [6,1,0,1,4,0],
+  [1,1,0,1,1,'W'],
+  [4,1,0,6,1,0],
+  [0,1,4,0,2,1],
+  [1,6,0,1,0,4],
+  [1,0,4,1,6,'W'],
+  [0,1,1,4,0,1],
+  [6,4,1,0,1,0],
+  [4,1,0,1,0,4],
+  [1,1,4,0,6,'W'],
+  [0,4,1,1,0,1],
+  [6,1,0,4,1,0],
+  [4,0,1,6,0,'W'],
+  [4,1,0,1],  // over 16 partial (balls 96-99 = 3 balls done)
+];
+
+const feed = document.getElementById('over-feed');
+priorOvers.forEach((balls, ov) => {
+  const row = document.createElement('div');
+  row.className = 'over-row';
+  row.id = 'over-row-' + ov;
+  let ballsHTML = '';
+  let total = 0;
+  balls.forEach(b => {
+    let cls = 'ball-chip';
+    let disp = b;
+    if (b === 'W') { cls += ' wicket'; disp = 'W'; }
+    else if (b === 6) { cls += ' six'; total += 6; }
+    else if (b === 4) { cls += ' four'; total += 4; }
+    else if (b === 0) { cls += ' dot'; disp = '•'; }
+    else { total += b; }
+    ballsHTML += `<div class="${cls}">${disp}</div>`;
+  });
+  row.innerHTML = `<span class="over-num">Ov ${ov+1}</span><span class="over-balls" id="balls-${ov}">${ballsHTML}</span><span class="over-total" id="ototal-${ov}">${total}</span>`;
+  feed.insertBefore(row, feed.firstChild);
+});
+
+// Init scoreboard
+updateScoreboard();
+</script>
+</body>
+</html>
